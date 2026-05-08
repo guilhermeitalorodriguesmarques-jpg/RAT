@@ -2,6 +2,8 @@ from flask import Flask, request, jsonify
 import os
 
 app = Flask(__name__)
+# Usamos una ruta relativa para que funcione en cualquier carpeta
+LOG_FILE = 'logs.txt'
 
 @app.route('/upload', methods=['POST'])
 def upload():
@@ -10,8 +12,8 @@ def upload():
         if not data:
             return jsonify({"error": "No JSON data provided"}), 400
         
-        # Guardar en un archivo de texto
-        with open('/home/user/logs.txt', 'a') as f:
+        # Guardar en un archivo de texto en el directorio actual
+        with open(LOG_FILE, 'a') as f:
             f.write(str(data) + '\n')
         
         return jsonify({"status": "success"}), 200
@@ -21,37 +23,38 @@ def upload():
 @app.route('/dashboard', methods=['GET'])
 def dashboard():
     try:
-        if not os.path.exists('/home/user/logs.txt'):
-            return "<h1>No logs yet</h1>"
+        if not os.path.exists(LOG_FILE):
+            return "<body style='background:#121212;color:white;'><h1>No logs yet</h1></body>"
         
-        with open('/home/user/logs.txt', 'r') as f:
+        with open(LOG_FILE, 'r') as f:
             logs = f.readlines()
         
         html = """
         <html>
         <head>
-            <title>Dashboard</title>
+            <title>Dashboard Pro</title>
             <style>
-                body { background-color: #121212; color: #ffffff; font-family: Arial, sans-serif; }
-                table { width: 100%; border-collapse: collapse; }
-                th, td { border: 1px solid #333; padding: 8px; text-align: left; }
-                th { background-color: #333; }
-                .date { color: #ffeb3b; }
-                .command { color: #4caf50; }
-                .response { color: #2196f3; }
+                body { background-color: #121212; color: #ffffff; font-family: 'Courier New', monospace; padding: 20px; }
+                table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+                th, td { border: 1px solid #444; padding: 12px; text-align: left; }
+                th { background-color: #1f1f1f; color: #4caf50; }
+                tr:nth-child(even) { background-color: #1a1a1a; }
+                tr:hover { background-color: #252525; }
+                .log-entry { color: #2196f3; }
             </style>
         </head>
         <body>
-            <h1>Logs Dashboard</h1>
+            <h1>Terminal Logs Dashboard</h1>
             <table>
-                <tr><th>Log</th></tr>
+                <tr><th>Raw Data / Output</th></tr>
         """
         for log in logs:
-            html += f"<tr><td>{log.strip()}</td></tr>"
+            html += f"<tr><td class='log-entry'>{log.strip()}</td></tr>"
         html += "</table></body></html>"
         return html
     except Exception as e:
         return f"<h1>Error: {e}</h1>"
 
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5000, debug=False)
+    # CAMBIO DE PUERTO AL 18333
+    app.run(host='0.0.0.0', port=18333, debug=False)
